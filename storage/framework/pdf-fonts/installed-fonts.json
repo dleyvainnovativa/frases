@@ -1,0 +1,26 @@
+{
+    "georgia": {
+        "normal": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/georgia_normal_f3819ac8d0dc4e27ff3358f8f4d1ceb7",
+        "bold": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/georgia_bold_dba42c5bf24dcd36ad82dc090f590228",
+        "italic": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/georgia_italic_b456ebeba60875eeb560c52ae2f841a3",
+        "bold_italic": "georgia_bold_italic_225659c5a04098de0178db9dee813317"
+    },
+    "arial": {
+        "normal": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/arial_normal_a6ed065799950ffcbd2541ff87428e15",
+        "bold": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/arial_bold_826115f543fc5d8a1c25482b28985c38",
+        "italic": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/arial_italic_fc438e4ca0c7d1dcde98e57d5bcc54f0",
+        "bold_italic": "arial_bold_italic_e3aae99aa6bbd2c45d3530d4852913d5"
+    },
+    "times new roman": {
+        "normal": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/times_new_roman_normal_b5a4a8e74f1c2528d56e4422d40becf4",
+        "bold": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/times_new_roman_bold_e2596364ad23fe1b5fa837fd21fcf37c",
+        "italic": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/times_new_roman_italic_0dbefe46ecdc9cd0084746ff6b526f4a",
+        "bold_italic": "times_new_roman_bold_italic_ca4d3c14d697a8fb786286b5a45d2fe1"
+    },
+    "verdana": {
+        "normal": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/verdana_normal_6bbf181bd4256f2de07e0a3f09b345ba",
+        "bold": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/verdana_bold_6d0b636f2d6df58854174facd4aa3cd9",
+        "italic": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/verdana_italic_25ea7cab8e98c071356895d28a4608be",
+        "bold_italic": "verdana_bold_italic_c43839e8a1ad713ee185f10482ae2087"
+    }
+}

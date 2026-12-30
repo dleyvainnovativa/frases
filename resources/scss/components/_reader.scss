@@ -1,0 +1,833 @@
+// Public pages, after the client's "estudio público" mockup.
+// Breakpoints are in em, so a larger browser text size switches to the narrow layout sooner.
+$reader-paper: #f8f7f2;
+$reader-ink: #242d28;
+$reader-muted: #5d665e;
+$reader-accent: #28594c;
+$reader-line: #d9dbd1;
+$reader-edge: #7d9384; // 3:1 on the paper, for the edges of controls
+$reader-soft: #edf0e6;
+$reader-narrow: 46.9em;
+$reader-medium: 72em;
+
+@mixin small-caps-label {
+    color: $reader-muted;
+    font-size: 0.925rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.reader {
+    background: $reader-paper;
+    color: $reader-ink;
+
+    a {
+        color: $reader-accent;
+    }
+}
+
+.masthead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: $reader-paper;
+    border-bottom: 1px solid $reader-line;
+    box-shadow: 0 3px 14px rgba(#273a2d, 0.04);
+
+    // On a very low window the text needs the space more.
+    @media (max-height: 30em) {
+        position: static;
+    }
+}
+
+.masthead-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem 1.4rem;
+    max-width: 85rem;
+    min-height: 5.2rem;
+    margin: auto;
+    padding: 0.5rem clamp(1.05rem, 3.3vw, 2.8rem);
+
+    @media (max-width: $reader-narrow) {
+        grid-template-columns: 1fr auto;
+        min-height: 4.4rem;
+
+        &:not(.has-index) .masthead-back {
+            display: none;
+        }
+    }
+}
+
+.masthead-back,
+.reader .text-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.9rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.reader .text-action {
+    justify-content: center;
+    padding: 0.55rem 0.9rem;
+    background: transparent;
+    border: 1px solid $reader-edge;
+    border-radius: 0.35rem;
+    color: $reader-accent;
+
+    &:hover {
+        background: $reader-soft;
+        text-decoration: none;
+    }
+}
+
+.masthead-brand {
+    grid-column: 2;
+    text-align: center;
+    text-decoration: none;
+
+    @media (max-width: $reader-narrow) {
+        grid-column: 1;
+        grid-row: 1;
+        text-align: left;
+    }
+}
+
+.masthead-name {
+    display: block;
+    color: #234b40;
+    font-family: $font-editorial;
+    font-size: 2.1rem;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+
+    @media (max-width: $reader-narrow) {
+        font-size: 1.85rem;
+    }
+}
+
+.masthead-tagline {
+    display: block;
+    margin-top: 0.2rem;
+    color: $reader-muted;
+    font-size: 0.925rem;
+    letter-spacing: 0.06em;
+}
+
+.masthead-right {
+    display: flex;
+    grid-column: -2;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.8rem;
+}
+
+.reading-line {
+    height: 3px;
+    background: #e5e5db;
+
+    span {
+        display: block;
+        height: 100%;
+        background: #688b73;
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+}
+
+.index-toggle,
+.masthead-pdf {
+    white-space: nowrap;
+}
+
+.reader .index-toggle {
+    display: none;
+    background: #e9eee5;
+
+    @media (max-width: $reader-narrow) {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: $reader-narrow) {
+    .has-index .masthead-back,
+    .reader .masthead-pdf {
+        display: none;
+    }
+}
+
+// Cover
+
+.study-cover {
+    max-width: 65rem;
+    margin: auto;
+    padding: clamp(2.4rem, 6vw, 4rem) 1.3rem clamp(1.8rem, 4vw, 2.7rem);
+    text-align: center;
+
+    h1 {
+        max-width: 56rem;
+        margin: 0 auto 1.4rem;
+        color: #24362d;
+        font-family: $font-editorial;
+        font-size: clamp(2.3rem, 6vw, 4.7rem);
+        font-weight: 400;
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+        overflow-wrap: break-word;
+        text-wrap: balance;
+    }
+}
+
+.study-kicker {
+    @include small-caps-label;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.95rem;
+    margin-bottom: 1.4rem;
+    color: $reader-accent;
+
+    &::before,
+    &::after {
+        content: '';
+        width: 2rem;
+        height: 1px;
+        background: #9db09d;
+    }
+}
+
+.study-description {
+    max-width: 44rem;
+    margin: 0 auto 1.6rem;
+    color: #5b6256;
+    font-family: $font-editorial;
+    font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+    font-style: italic;
+    line-height: 1.45;
+    text-wrap: balance;
+}
+
+.study-byline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 1.6rem;
+    margin: 0;
+    padding: 0;
+    color: $reader-muted;
+    list-style: none;
+
+    li + li {
+        position: relative;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 0.65em;
+            left: -0.95rem;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #a3a69b;
+        }
+    }
+
+    @media (max-width: 30em) {
+        flex-direction: column;
+        align-items: center;
+
+        li + li::before {
+            display: none;
+        }
+    }
+}
+
+.ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 7rem;
+    margin: 2.3rem auto;
+    color: #8f805f;
+    line-height: 1;
+
+    &::before,
+    &::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #cbc8b9;
+    }
+
+    .study-cover & {
+        width: 9.5rem;
+        margin-bottom: 0;
+        font-size: 1.3rem;
+    }
+}
+
+// Reading columns
+
+.reader-layout {
+    display: grid;
+    grid-template-columns: minmax(10.5rem, 14rem) minmax(0, 44rem) minmax(8.5rem, 12.5rem);
+    align-items: start;
+    justify-content: center;
+    gap: clamp(1.7rem, 4vw, 3.9rem);
+    max-width: 83rem;
+    margin: auto;
+    padding-inline: clamp(1.3rem, 3.3vw, 2.7rem);
+
+    @media (max-width: $reader-medium) {
+        grid-template-columns: 12rem minmax(0, 43rem);
+    }
+
+    @media (max-width: $reader-narrow) {
+        display: block;
+        max-width: 41rem;
+    }
+}
+
+.reader-rail,
+.reader-margin {
+    position: sticky;
+    top: calc(var(--bar-height) + 1.5rem);
+    max-height: calc(100vh - var(--bar-height) - 2.7rem);
+    overflow-y: auto;
+    // Room for the focus outline, which the scroll area would cut.
+    padding: 0.3rem;
+
+    h2 {
+        @include small-caps-label;
+
+        margin-bottom: 0.9rem;
+    }
+}
+
+.reader-rail {
+    @media (max-width: $reader-narrow) {
+        display: none;
+    }
+}
+
+.reader-margin {
+    @media (max-width: $reader-medium) {
+        display: none;
+    }
+
+    p {
+        margin-bottom: 0.6rem;
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        border-bottom: 1px solid $reader-line;
+    }
+
+    li a {
+        display: flex;
+        align-items: center;
+        min-height: 2.7rem;
+        padding-block: 0.4rem;
+        line-height: 1.35;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.study-index {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid #d7dcd2;
+    list-style: none;
+
+    a {
+        display: flex;
+        align-items: center;
+        min-height: 2.7rem;
+        padding: 0.55rem 0.8rem;
+        color: #4d5c4f;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+        text-decoration: none;
+
+        &:hover {
+            background: $reader-soft;
+            color: $reader-accent;
+        }
+
+        &[aria-current] {
+            background: $reader-soft;
+            box-shadow: inset 3px 0 $reader-accent;
+            color: $reader-accent;
+            font-weight: 650;
+        }
+    }
+}
+
+.text-size {
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border: 0;
+    border-top: 1px solid $reader-line;
+
+    legend {
+        @include small-caps-label;
+
+        float: left;
+        width: 100%;
+        margin-bottom: 0.7rem;
+    }
+
+    div {
+        display: flex;
+        clear: both;
+        gap: 0.4rem;
+    }
+
+    button {
+        min-width: 2.9rem;
+        min-height: 2.9rem;
+        background: transparent;
+        border: 1px solid $reader-edge;
+        border-radius: 0.35rem;
+        color: $reader-accent;
+        font-family: $font-editorial;
+
+        &:nth-child(2) {
+            font-size: 1.25rem;
+        }
+
+        &:nth-child(3) {
+            font-size: 1.55rem;
+        }
+
+        &[aria-pressed='true'] {
+            background: #dfe8dd;
+            box-shadow: inset 0 0 0 1px $reader-accent;
+        }
+    }
+}
+
+// Text
+
+.study {
+    --zoom: 1.08;
+    min-width: 0;
+    padding-bottom: 2.9rem;
+
+    .document-body {
+        color: #343d35;
+        line-height: 1.75;
+
+        p,
+        ul,
+        ol {
+            margin-bottom: 1.3rem;
+        }
+
+        li > p {
+            margin-bottom: 0.5rem;
+        }
+
+        td > :last-child,
+        th > :last-child {
+            margin-bottom: 0;
+        }
+
+        blockquote {
+            margin: 1.9rem 0;
+            padding: 0.2rem 0 0.2rem 1.6rem;
+            background: none;
+            border-left: 2px solid #8da58d;
+            border-radius: 0;
+            color: $reader-accent;
+            font-size: 1.25em;
+            line-height: 1.5;
+        }
+    }
+}
+
+.reader[data-text-size='small'] .study {
+    --zoom: 0.92;
+}
+
+.reader[data-text-size='large'] .study {
+    --zoom: 1.32;
+}
+
+.study-section h2 {
+    margin-bottom: 1.2rem;
+    color: #294b3e;
+    font-family: $font-editorial;
+    font-size: calc(1.95rem * var(--zoom));
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.23;
+    overflow-wrap: break-word;
+}
+
+.with-drop-cap .document-body > p:first-child::first-letter {
+    float: left;
+    padding: 0.1em 0.12em 0 0;
+    color: #28604b;
+    font-size: 3.45em;
+    line-height: 0.86;
+}
+
+.study-opening {
+    margin: 0;
+    padding: 1.8rem clamp(1.2rem, 4vw, 2.1rem);
+    background: #eeefe6;
+    border-block: 1px solid #ced6c8;
+
+    h2 {
+        @include small-caps-label;
+
+        margin-bottom: 0.8rem;
+        color: #4c6253;
+        font-family: $font-ui;
+    }
+
+    blockquote {
+        margin: 0;
+        color: #26463b;
+        font-family: $font-editorial;
+        font-size: calc(clamp(1.5rem, 3vw, 1.85rem) * var(--zoom));
+        letter-spacing: -0.015em;
+        line-height: 1.4;
+    }
+
+    blockquote + blockquote {
+        margin-top: 1.4rem;
+        padding-top: 1.4rem;
+        border-top: 1px solid #ced6c8;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    cite {
+        display: block;
+        margin-top: 0.9rem;
+        color: #56645a;
+        font-family: $font-ui;
+        font-size: 1rem;
+        font-style: normal;
+        letter-spacing: 0;
+    }
+}
+
+.study-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    margin-top: 2.6rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid $reader-line;
+    color: $reader-muted;
+
+    p {
+        margin: 0;
+    }
+}
+
+.study-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.study-author {
+    margin-top: 1.5rem;
+}
+
+.study-topics {
+    display: none;
+
+    @media (max-width: $reader-medium) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.2rem 1.4rem;
+        margin: 0.8rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.7rem;
+    }
+}
+
+.study-related {
+    max-width: 65rem;
+    margin: 1rem auto 0;
+    padding: 2.4rem clamp(1.3rem, 3.3vw, 1.8rem) 3.6rem;
+    border-top: 1px solid $reader-line;
+
+    > h2 {
+        margin-bottom: 1.3rem;
+        color: #2c4a3c;
+        font-family: $font-editorial;
+        font-size: 1.85rem;
+        font-weight: 400;
+    }
+}
+
+// Lists of studies, in the library and below each article
+
+.study-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 2.2rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+        padding-top: 1rem;
+        border-top: 1px solid #a6b6a4;
+    }
+
+    h2,
+    h3 {
+        margin-bottom: 0.6rem;
+        font-family: $font-editorial;
+        font-size: 1.6rem;
+        font-weight: 400;
+        line-height: 1.24;
+        overflow-wrap: break-word;
+    }
+
+    a {
+        color: #2d4438;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    p {
+        margin-bottom: 0.5rem;
+        color: #565f55;
+    }
+
+    .study-list-topic {
+        @include small-caps-label;
+
+        color: $reader-accent;
+    }
+
+    .study-list-excerpt {
+        font-family: $font-editorial;
+        font-size: 1.1rem;
+        line-height: 1.55;
+    }
+}
+
+.library-page {
+    max-width: 65rem;
+    margin: auto;
+    padding: 0 clamp(1.3rem, 3.3vw, 1.8rem) 3.6rem;
+
+    .library-search {
+        padding-block: 1.4rem;
+        margin-bottom: 2.4rem;
+        border-block: 1px solid $reader-line;
+    }
+}
+
+.reader-footer {
+    border-top: 1px solid $reader-line;
+
+    > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem 1.2rem;
+        max-width: 85rem;
+        margin: auto;
+        padding: 1.75rem clamp(1.3rem, 3.3vw, 2.8rem);
+        color: $reader-muted;
+    }
+
+    p {
+        margin: 0;
+    }
+
+    .masthead-name {
+        font-size: 1.65rem;
+    }
+}
+
+// Side drawer: the index of an article and the menu of the application
+
+.side-drawer {
+    width: min(88vw, 23rem);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: $reader-paper;
+    border: 0;
+    box-shadow: 12px 0 40px rgba(#1e332b, 0.15);
+    color: $reader-ink;
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+        animation: drawer-in 0.24s ease-out;
+    }
+
+    &::backdrop {
+        background: rgba(#1e302c, 0.4);
+    }
+
+    .study-index {
+        gap: 0.3rem;
+        padding: 0 0.9rem 1rem;
+        border: 0;
+
+        a {
+            min-height: 3.1rem;
+            padding-inline: 0.9rem;
+            border-radius: 0.35rem;
+            font-size: 1.05rem;
+        }
+    }
+
+    .text-size {
+        margin: 0;
+        padding: 1.1rem 1.2rem;
+    }
+}
+
+.drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1.1rem 1.2rem;
+    border-bottom: 1px solid $reader-line;
+
+    h2 {
+        margin: 0;
+        color: #294b3e;
+        font-family: $font-editorial;
+        font-size: 1.6rem;
+        font-weight: 400;
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 2.9rem;
+        height: 2.9rem;
+        background: transparent;
+        border: 1px solid $reader-edge;
+        border-radius: 0.45rem;
+        color: $reader-accent;
+    }
+}
+
+.drawer-title {
+    margin: 1.1rem 1.3rem 0.8rem;
+    color: #415549;
+    font-family: $font-editorial;
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding: 1.1rem 1.2rem 1.4rem;
+    border-top: 1px solid $reader-line;
+}
+
+@keyframes drawer-in {
+    from {
+        transform: translateX(-100%);
+    }
+}
+
+body:has(.side-drawer[open]) {
+    overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .side-drawer[open] {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(.reader) {
+        scroll-behavior: smooth;
+    }
+}
+
+@media print {
+    .masthead,
+    .side-drawer,
+    .reader-rail,
+    .reader-margin,
+    .study-end,
+    .study-related,
+    .reader-footer {
+        display: none !important;
+    }
+
+    .reader {
+        background: #fff;
+        color: #000;
+    }
+
+    .reader-layout {
+        display: block;
+        max-width: none;
+        padding: 0;
+    }
+
+    .study-section h2 {
+        break-after: avoid;
+    }
+
+    .study-opening {
+        break-inside: avoid;
+    }
+}
