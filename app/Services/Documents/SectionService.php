@@ -9,14 +9,17 @@ use App\Models\Document;
 use App\Models\DocumentSection;
 use App\Models\User;
 use App\Services\Editor\ContentSanitizer;
+use App\Services\Editor\TextExtractor;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class SectionService
 {
     public const MAX_SECTIONS = 100;
 
-    public function __construct(private ContentSanitizer $sanitizer, private VersionService $versions) {}
+    public function __construct(private ContentSanitizer $sanitizer, private VersionService $versions, private TextExtractor $extractor) {}
 
     /**
      * Saves only when $revision is the stored one. A repeated request whose content
@@ -61,6 +64,61 @@ class SectionService
 
             return $section->refresh();
         });
+    }
+
+    /**
+     * Adds sections one after another. A section with the same purpose that nobody
+     * has written yet is filled in; one with text is never touched.
+     *
+     * @param  array<array{type: SectionType, perspective_id: ?int, title: string, content: array}>  $items
+     * @return array<array{section: DocumentSection, filled: bool}>
+     */
+    public function import(Document $document, array $items, ?int $afterId = null): array
+    {
+        return DB::transaction(function () use ($document, $items, $afterId) {
+            Document::whereKey($document->id)->lockForUpdate()->firstOrFail();
+            $existing = $document->sections()->lockForUpdate()->get()->each->setRelation('document', $document);
+            $perspectives = $document->perspectives()->pluck('philosophical_perspectives.id');
+            $stored = [];
+
+            foreach ($this->emptyMatches($existing, $items) as $index => $empty) {
+                $item = $items[$index];
+
+                if ($empty) {
+                    $empty->forceFill(['content' => $item['content'], 'revision' => $empty->revision + 1])->save();
+                } else {
+                    $added = $this->add($document, $item['type'], $item['title'], $afterId, $item['content'], $item['perspective_id']);
+                    $afterId = $added->id;
+                }
+
+                if ($item['perspective_id'] && ! $perspectives->contains($item['perspective_id'])) {
+                    $document->perspectives()->attach($item['perspective_id'], ['position' => $perspectives->count()]);
+                    $perspectives->push($item['perspective_id']);
+                }
+
+                $stored[] = ['section' => $empty ?? $added, 'filled' => $empty !== null];
+            }
+
+            return $stored;
+        });
+    }
+
+    /**
+     * @param  Collection<int, DocumentSection>  $existing
+     * @return array<?DocumentSection> For each item, the empty section that it would fill
+     */
+    public function emptyMatches(Collection $existing, array $items): array
+    {
+        $empty = $existing->filter(fn (DocumentSection $section) => ! $section->showsPhrases() && $this->extractor->isBlank($section->content));
+
+        return array_map(function (array $item) use (&$empty) {
+            $match = $empty->first(fn (DocumentSection $section) => $section->type === $item['type']
+                && $section->philosophical_perspective_id === $item['perspective_id']
+                && ($item['type'] !== SectionType::Custom || Str::slug($section->title) === Str::slug($item['title'])));
+            $empty = $empty->reject(fn (DocumentSection $section) => $section->is($match));
+
+            return $match;
+        }, $items);
     }
 
     /** Puts suggested text in the section, keeping a copy of what was there. */

@@ -31,6 +31,7 @@
             <ul id="indice"></ul>
             <div class="outline-footer">
                 <button class="btn btn-secondary w-100" type="button" id="agregar-seccion"><x-icon name="plus" /> Añadir sección</button>
+                <button class="btn btn-secondary w-100 mt-2" type="button" id="traer-secciones"><x-icon name="download" /> Traer de ChatGPT o Claude</button>
             </div>
         </aside>
         <section class="editor" aria-label="Editor del documento">
@@ -100,6 +101,7 @@
     </template>
 
     @include('editor.dialogs')
+    @include('editor.import-dialog')
 
     <script type="application/json" id="datos">{!! json_encode([
         'url' => route('documents.edit', $document, absolute: false),

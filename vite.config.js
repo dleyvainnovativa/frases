@@ -4,7 +4,7 @@ import laravel from 'laravel-vite-plugin';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/scss/app.scss', 'resources/js/app.js', 'resources/js/reader.js', 'resources/js/editor/index.js'],
+            input: ['resources/scss/app.scss', 'resources/js/app.js', 'resources/js/reader.js', 'resources/js/import-page.js', 'resources/js/editor/index.js'],
             refresh: true,
         }),
     ],

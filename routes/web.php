@@ -14,6 +14,7 @@ use App\Http\Controllers\AssetController;
 use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\InvitationAcceptanceController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\PrintController;
@@ -40,6 +41,17 @@ Route::middleware(['guest', 'throttle:20,1'])->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Studies and sections written in ChatGPT or Claude. The first group comes before /documentos/{document}.
+    Route::controller(ImportController::class)->middleware('throttle:60,1')->group(function () {
+        Route::get('/documentos/importar', 'create')->name('documents.import.create');
+        Route::post('/documentos/importar/instrucciones', 'studyPrompt')->name('documents.import.prompt');
+        Route::post('/documentos/importar/revisar', 'review')->name('documents.import.review');
+        Route::post('/documentos/importar', 'storeDocument')->name('documents.import.store');
+        Route::post('/documentos/{document}/importar/instrucciones', 'sectionsPrompt')->name('documents.sections.import.prompt');
+        Route::post('/documentos/{document}/importar/revisar', 'review')->name('documents.sections.import.review');
+        Route::post('/documentos/{document}/importar', 'storeSections')->name('documents.sections.import.store');
+    });
+
     Route::controller(DocumentController::class)->prefix('documentos')->name('documents.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/nuevo', 'create')->name('create');

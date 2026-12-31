@@ -25,7 +25,8 @@ class PromptBuilder
 
     private const DOCUMENT_CHARS = 60000;
 
-    private const BASE = <<<'TXT'
+    /** Also used in the instructions for ChatGPT and Claude. */
+    public const WRITER = <<<'TXT'
         Eres redactor y analista de filosofía en un estudio editorial. Escribes en español de México, con lenguaje natural, correcto y sin anglicismos ni expresiones propias de España.
 
         Exactitud:
@@ -33,6 +34,10 @@ class PromptBuilder
         - Nunca presentes una interpretación inspirada en un autor como si fuera una afirmación suya.
         - No inventes citas, números de página, números de párrafo del Catecismo, versículos, fechas ni obras. Parafrasea en lugar de citar. Si una cita textual es imprescindible, usa un bloque «quotation» y nombra solo la obra.
         - Si no estás seguro de un dato, omítelo.
+        TXT;
+
+    private const BASE = self::WRITER.<<<'TXT'
+
 
         Formato:
         - Responde solo con el JSON del esquema. Cada párrafo es un bloque «paragraph».
@@ -97,6 +102,11 @@ class PromptBuilder
     {
         $type = $section->type === SectionType::PhilosophicalAnalysis && $section->philosophical_perspective_id === null ? SectionType::Custom : $section->type;
 
+        return $this->sectionTask($type);
+    }
+
+    public function sectionTask(SectionType $type): string
+    {
         return match ($type) {
             SectionType::PhilosophicalAnalysis => 'Escribe la sección que analiza el material desde la perspectiva filosófica indicada más abajo.',
             SectionType::Introduction => 'Escribe la introducción del documento: presenta la frase o las frases, el problema que plantean y el camino que sigue el estudio. No adelantes las conclusiones.',
@@ -119,7 +129,7 @@ class PromptBuilder
         };
     }
 
-    private function perspective(PhilosophicalPerspective $perspective): string
+    public function perspective(PhilosophicalPerspective $perspective): string
     {
         $list = fn (array $items) => implode("\n", array_map(fn (string $item) => "- $item", $items));
 
@@ -195,7 +205,7 @@ class PromptBuilder
         return $sections;
     }
 
-    private function excerpt(string $text, int $limit): string
+    public function excerpt(string $text, int $limit): string
     {
         return mb_strlen($text) <= $limit ? $text : mb_substr($text, 0, max(0, $limit)).' […]';
     }

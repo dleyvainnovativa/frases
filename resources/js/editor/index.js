@@ -1,4 +1,5 @@
 import Sortable from 'sortablejs';
+import { Importer } from '../importer';
 import { request } from './api';
 import { Assistant } from './assistant';
 import { placeTools } from './phone-bar';
@@ -25,6 +26,7 @@ class Workspace {
         placeTools($('.editor-bar'));
         this.bindOutline();
         this.bindDialogs();
+        this.bindImport();
         this.bindOutlineToggle();
         this.bindZoom();
         this.bindLeaving();
@@ -306,6 +308,49 @@ class Workspace {
             this.assets.add(asset.id);
             editor.chain().focus().insertImage({ assetId: asset.id, alt: form.alt.value.trim() }).run();
         });
+    }
+
+    /** Sections written in ChatGPT or Claude. */
+    bindImport() {
+        const dialog = $('#dialogo-importar');
+        const place = $('#importar-lugar');
+        const saved = async () => {
+            if (!(await this.saveAll())) throw new Error('Hay cambios sin guardar. Espere a que diga «Cambios guardados» e inténtelo de nuevo.');
+        };
+        const importer = new Importer(dialog, {
+            storeLabel: (total) => (total === 1 ? 'Agregar esta sección' : `Agregar estas ${total} secciones`),
+            beforePrompt: saved,
+            onReview: (study) => {
+                // The place only matters for sections that do not fill an empty one.
+                $('[data-import=place]', dialog).hidden = study.sections.every((section) => section.fills);
+                place.replaceChildren(...this.sections.map((section) => new Option(section.name, section.id)));
+                const closing = ['synthesis', 'conclusions', 'references', 'glossary'];
+                place.value = this.sections.findLast((section) => !closing.includes(section.type))?.id ?? this.sections.at(-1)?.id ?? '';
+            },
+            store: async (texts) => {
+                await saved();
+                const { sections } = await request('POST', dialog.dataset.url, { texts, after: place.value || null });
+                this.receive(sections, Number(place.value));
+                importer.reset();
+                dialog.close();
+            },
+        });
+        // Beside the list of sections, before the button that stores them.
+        $('[data-import=store]', dialog).parentElement.before($('[data-import=place]', dialog));
+        $('#traer-secciones').addEventListener('click', () => dialog.showModal());
+    }
+
+    receive(items, afterId) {
+        let index = this.sections.findIndex((section) => section.id === afterId) + 1 || this.sections.length;
+        const received = items.map((item) => {
+            const existing = item.filled && this.sections.find((section) => section.id === item.id);
+            if (!existing) return this.insert(item, index++);
+            existing.replace(item);
+            return existing;
+        });
+        this.goTo(received[0]);
+        this.assistant?.refresh();
+        this.notify(items.length === 1 ? `Se agregó «${received[0].name}».` : `Se agregaron ${items.length} secciones.`);
     }
 
     submitDialog(dialog, action) {

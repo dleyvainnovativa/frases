@@ -12,6 +12,7 @@
         @unless ($archived)
             <div class="head-actions">
                 <a class="btn btn-secondary" href="{{ route('documents.index', ['archivados' => 1]) }}"><x-icon name="archive" /> Archivados</a>
+                <a class="btn btn-secondary" href="{{ route('documents.import.create') }}"><x-icon name="download" /> Traer de ChatGPT o Claude</a>
                 <a class="btn btn-primary" href="{{ route('documents.create') }}"><x-icon name="plus" /> Nuevo documento</a>
             </div>
         @endunless

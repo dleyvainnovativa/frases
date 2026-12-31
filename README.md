@@ -60,10 +60,10 @@ The compiled assets are included, so `npm install && npm run build` is only need
 | `app/Services/Documents` | Documents, sections, versions and images |
 | `app/Services/Editor` | Cleans editor content and turns it into HTML |
 | `app/Services/AI` | OpenAI client, prompts, answer checks, conversion to editor content and the generation workflow |
-| `app/Services/Credits` | Credit ledger |
+| `app/Services/Imports` | Studies from ChatGPT or Claude: instructions to copy and reading of the pasted answer |
 | `app/Services/System` | Settings, backups, error alerts and health checks |
 | `app/Http/Middleware` | Security headers and disabled accounts |
-| `config/ai.php` | Model, its prices, credits per operation and limits |
+| `config/ai.php` | Model, its prices and limits |
 | `resources/js/editor` | The editor: one Tiptap instance per section, one shared toolbar |
 | `app/Services/Documents/PublicationService.php` | Review, approval and publication |
 | `app/Services/Exports` | PDF generation with Dompdf |
@@ -76,4 +76,3 @@ The compiled assets are included, so `npm install && npm run build` is only need
 | `docs/deployment.md` | Setup on Hostinger shared hosting |
 
 With `APP_ENV=local`, `/identidad` shows a sample of the visual identity.
-# frases

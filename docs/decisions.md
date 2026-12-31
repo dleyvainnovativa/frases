@@ -89,3 +89,13 @@ Not included: generating only a document's structure, links and footnotes in AI 
 - **Costs are stored in dollars and shown in pesos** with `ai.pesos_per_dollar`, which an administrator edits. No outside service is asked for the rate.
 - **The menu becomes a drawer below 75em, or 87.5em on touch screens,** so large tablets lying down get it and laptops of the same width do not. The breakpoints are `$phone` and `$compact-menu` in `_tokens.scss`.
 - **On phones the editor's tools are fixed at the bottom.** The on-screen keyboard covers the page without resizing it, so `phone-bar.js` places them with `visualViewport`.
+
+## 2026-12-31: studies from ChatGPT or Claude
+
+- **The person carries the texts by hand.** The application writes the instructions, they go into the chat app the client already pays for, and the answer is pasted back. Nothing calls an outside service, so there is no key and no cost here.
+- **The format is the one the assistant already uses** (`ResponseSchema::blocks()`), inside an object with the title, phrases and sections. `ContentConverter` turns it into editor content, so sources get the same "[Requiere verificación]" mark.
+- **Three texts, one class (`ChatPrompt`):** a new study, sections for an open document (it sends what is already written) and a message to go on after a cut. The writing rules come from `PromptBuilder`, so both ways of using AI follow the same ones.
+- **`JsonReader` replaces `json_decode()`** because chat answers arrive with unescaped quotes, trailing commas or no end. It keeps what arrived and tells which object was cut.
+- **After a cut the chat sends the missing sections whole,** not the rest of a sentence. An answer that does go on from the same word is joined too.
+- **An import only adds.** It creates a new draft, or adds sections to a document and fills those that are still empty. It never changes a section with text.
+- **The server keeps nothing until the last step.** The page sends the pasted texts again to store them, and they are read and checked again.

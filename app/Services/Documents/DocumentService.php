@@ -15,26 +15,52 @@ use Illuminate\Support\Str;
 
 class DocumentService
 {
+    public function __construct(private SectionService $sections) {}
+
     /** @param  array{title: string, description: ?string, analysis_mode: string, phrases: array, template?: string}  $data */
     public function create(User $user, array $data): Document
     {
         return DB::transaction(function () use ($user, $data) {
-            $template = DocumentTemplate::available(TemplateKind::Content)
-                ->when($data['template'] ?? null, fn ($query, $slug) => $query->where('slug', $slug))->firstOrFail();
-            $config = $template->config;
-            $document = $user->documents()->create([
-                ...collect($data)->except('phrases', 'template')->all(),
-                'document_template_id' => $template->id,
-                'settings' => [
-                    ...collect($config)->only('depth', 'tone', 'instructions')->all(),
-                    'print' => ['style' => $config['style']],
-                ],
-            ]);
+            [$document, $config] = $this->start($user, $data);
             $this->writePhrases($document, $data['phrases']);
             $this->writeSections($document, $config);
 
             return $document;
         });
+    }
+
+    /** @param  array  $study  What StudyReader::read() returns */
+    public function import(User $user, array $study): Document
+    {
+        return DB::transaction(function () use ($user, $study) {
+            [$document] = $this->start($user, [
+                'title' => $study['title'] ?? 'Estudio importado',
+                ...collect($study)->only('description', 'template', 'phrases')->all(),
+            ]);
+            $this->writePhrases($document, $study['phrases']);
+            $document->sections()->create(['type' => SectionType::CentralPhrase, 'title' => SectionType::CentralPhrase->label(), 'position' => 0]);
+            $this->sections->import($document, $study['sections']);
+
+            return $document;
+        });
+    }
+
+    /** Creates the row from its content template. @return array{0: Document, 1: array} */
+    private function start(User $user, array $data): array
+    {
+        $templates = DocumentTemplate::available(TemplateKind::Content)->get();
+        $template = $templates->firstWhere('slug', $data['template'] ?? null) ?? $templates->firstOrFail();
+        $config = $template->config;
+        $document = $user->documents()->create([
+            ...collect($data)->except('phrases', 'template')->all(),
+            'document_template_id' => $template->id,
+            'settings' => [
+                ...collect($config)->only('depth', 'tone', 'instructions')->all(),
+                'print' => ['style' => $config['style']],
+            ],
+        ]);
+
+        return [$document, $config];
     }
 
     public function update(Document $document, array $data): void

@@ -1,0 +1,123 @@
+// Bringing in a study from ChatGPT or Claude, step by step.
+.import-step {
+    scroll-margin-top: calc(var(--bar-height) + 1rem);
+
+    + .import-step {
+        margin-top: 1.6rem;
+        padding-top: 1.6rem;
+        border-top: 1px solid $line;
+    }
+
+    > h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin: 0 0 0.9rem;
+        font-size: 1.3rem;
+    }
+
+    legend {
+        font-size: 1rem;
+    }
+
+    summary {
+        padding: 0.6rem 0;
+        color: $teal;
+        font-weight: 600;
+    }
+}
+
+.step-number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: $teal;
+    color: $paper;
+    font-size: 1.1rem;
+}
+
+.import-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+
+    @include media-breakpoint-down(sm) {
+        flex-direction: column;
+    }
+}
+
+.import-message {
+    margin: 0.8rem 0 0;
+    color: $teal-dark;
+    font-weight: 650;
+
+    &:empty {
+        display: none;
+    }
+
+    &.is-error {
+        color: $danger-ink;
+    }
+}
+
+.import-continue {
+    display: block;
+    scroll-margin-top: calc(var(--bar-height) + 1rem);
+
+    li {
+        margin-bottom: 0.4rem;
+    }
+}
+
+.import-file {
+    cursor: pointer;
+
+    &:focus-within {
+        outline: 3px solid $focus;
+        outline-offset: 3px;
+    }
+}
+
+.import-result {
+    ol {
+        padding-left: 1.5rem;
+    }
+
+    li {
+        padding: 0.45rem 0;
+        overflow-wrap: anywhere;
+
+        span {
+            display: block;
+            color: $muted;
+        }
+    }
+
+    blockquote {
+        padding: 0.8rem 1.1rem;
+        border-left: 4px solid #789382;
+        background: #f2f5ef;
+        font-family: $font-editorial;
+        white-space: pre-line;
+    }
+}
+
+.import-title {
+    margin-bottom: 0.3rem;
+    font-family: $font-editorial;
+    font-size: 1.5rem;
+}
+
+.import-place {
+    margin-bottom: 1rem;
+}
+
+.import-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
