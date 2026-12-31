@@ -1,26 +1,26 @@
 {
     "georgia": {
-        "normal": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/georgia_normal_f3819ac8d0dc4e27ff3358f8f4d1ceb7",
-        "bold": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/georgia_bold_dba42c5bf24dcd36ad82dc090f590228",
-        "italic": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/georgia_italic_b456ebeba60875eeb560c52ae2f841a3",
-        "bold_italic": "georgia_bold_italic_225659c5a04098de0178db9dee813317"
+        "normal": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/georgia_normal_a60aba011d8a3706f8d5f9f00dbb4922",
+        "bold": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/georgia_bold_94061b3076f472d63dc4fc0243a8ff5e",
+        "italic": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/georgia_italic_aacaf91259c93d15a6ea74f9387bd7c3",
+        "bold_italic": "georgia_bold_italic_729fb20f6ac0faac88522490af9b7e91"
     },
     "arial": {
-        "normal": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/arial_normal_a6ed065799950ffcbd2541ff87428e15",
-        "bold": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/arial_bold_826115f543fc5d8a1c25482b28985c38",
-        "italic": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/arial_italic_fc438e4ca0c7d1dcde98e57d5bcc54f0",
-        "bold_italic": "arial_bold_italic_e3aae99aa6bbd2c45d3530d4852913d5"
+        "normal": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/arial_normal_73774c555c7e30ea9f652caa16d2d3e9",
+        "bold": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/arial_bold_d14c3e8d4a919cd9e401d1b8bed5d487",
+        "italic": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/arial_italic_a8d2d5bdbf02c91aec5ed669e185bafa",
+        "bold_italic": "arial_bold_italic_16066c5ca149a451f5d5587ab9eb5692"
     },
     "times new roman": {
-        "normal": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/times_new_roman_normal_b5a4a8e74f1c2528d56e4422d40becf4",
-        "bold": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/times_new_roman_bold_e2596364ad23fe1b5fa837fd21fcf37c",
-        "italic": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/times_new_roman_italic_0dbefe46ecdc9cd0084746ff6b526f4a",
-        "bold_italic": "times_new_roman_bold_italic_ca4d3c14d697a8fb786286b5a45d2fe1"
+        "normal": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/times_new_roman_normal_528db86b55ad77d0a6a28920c7b5f57e",
+        "bold": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/times_new_roman_bold_d6062aafea0e6b18e1c9c11f2e42cfae",
+        "italic": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/times_new_roman_italic_e0efdbac26b0d536f274679b4f7229c4",
+        "bold_italic": "times_new_roman_bold_italic_dab315987ab9dae683b221eec9e24d9e"
     },
     "verdana": {
-        "normal": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/verdana_normal_6bbf181bd4256f2de07e0a3f09b345ba",
-        "bold": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/verdana_bold_6d0b636f2d6df58854174facd4aa3cd9",
-        "italic": "\/Volumes\/SSDick\/Documents\/Projects\/frases\/storage\/framework\/pdf-fonts\/verdana_italic_25ea7cab8e98c071356895d28a4608be",
-        "bold_italic": "verdana_bold_italic_c43839e8a1ad713ee185f10482ae2087"
+        "normal": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/verdana_normal_9026dd012341ef13b380bab4475895c6",
+        "bold": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/verdana_bold_ee00d1dbadaec3119c7243260cca6fb5",
+        "italic": "C:\\Users\\C\\Documents\\GitHub\\frases\\storage\\framework\/pdf-fonts\/verdana_italic_b96f2af6257747b7c66e412d3dabe6f0",
+        "bold_italic": "verdana_bold_italic_294fd0b66cf35ff84960a035cfeebcf5"
     }
 }
