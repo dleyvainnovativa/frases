@@ -24,14 +24,15 @@ class StudyReader
 
     /**
      * @param  array<string>  $texts  Each answer pasted, in order
-     * @param  array<string>  $known  Texts the person wrote, which need no check when quoted
+     * @param  ?array  $phrases  What the person typed, which stands over the phrases of the answer. Null takes those
+     * @param  array<string>  $known  Other texts of the person, which need no check when quoted
      * @return array{title: ?string, description: ?string, template: ?string, phrases: array, sections: array, complete: bool, skipped: int}
      */
-    public function read(array $texts, array $known = []): array
+    public function read(array $texts, ?array $phrases = null, array $known = []): array
     {
         $studies = $this->studies($texts);
         $first = fn (string $key, int $limit) => collect($studies)->map(fn (array $study) => $this->line($study[$key] ?? null, $limit))->first(filled(...));
-        $phrases = $this->phrases(collect($studies)->pluck('phrases')->first(fn ($phrases) => is_array($phrases) && $phrases !== []) ?? []);
+        $phrases ??= $this->phrases(collect($studies)->pluck('phrases')->first(fn ($phrases) => is_array($phrases) && $phrases !== []) ?? []);
         $title = $first('title', 255);
         $known = array_filter([...$known, $title, ...array_column($phrases, 'text')]);
         $perspectives = PhilosophicalPerspective::enabled()->get(['id', 'name', 'slug']);

@@ -41,7 +41,10 @@
     <h2><x-icon name="check" /> Esto es lo que llegó</h2>
     <p class="import-title" data-import="title"></p>
     <p data-import="description"></p>
-    <blockquote data-import="phrases"></blockquote>
+    <div data-import="phrases">
+        <h3></h3>
+        <ul></ul>
+    </div>
     <ol data-import="sections"></ol>
     <p class="alert alert-warning" data-import="marks"><x-icon name="info" /> <span></span></p>
     <p data-import="notes"></p>

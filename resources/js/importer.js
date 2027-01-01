@@ -23,7 +23,7 @@ const explain = (error) => (error.message && !(error instanceof TypeError) ? err
  * paste the answer, look at what arrived and store it. The import page and the editor share it.
  */
 export class Importer {
-    /** @param options.storeLabel(count) Text of the final button; options.store(texts) stores and ends */
+    /** @param options.storeLabel(count) Text of the final button; options.store(answer) stores and ends. The answer is { texts, phrases } */
     constructor(root, options) {
         this.root = root;
         this.url = root.dataset.url;
@@ -79,11 +79,19 @@ export class Importer {
         }
     }
 
+    /** The rows of documents/phrase-fields.blade.php. The server ignores blank ones. */
+    phrases() {
+        return [...this.form.querySelectorAll('[data-phrase]')].map((row) => ({
+            text: row.querySelector('textarea').value,
+            author: row.querySelector('input').value,
+        }));
+    }
+
     async copyPrompt() {
         if (!this.form.reportValidity()) return;
         await this.busy(this.part('copy'), async () => {
             const data = new FormData(this.form);
-            const prompt = this.preparePrompt({ ...Object.fromEntries(data), perspectives: data.getAll('perspectives'), types: data.getAll('types') });
+            const prompt = this.preparePrompt({ ...Object.fromEntries(data), phrases: this.phrases(), perspectives: data.getAll('perspectives'), types: data.getAll('types') });
             await this.copyText(prompt, 'copied', 'Listo, las instrucciones están copiadas. Ahora péguelas en ChatGPT o Claude.');
         });
     }
@@ -126,8 +134,11 @@ export class Importer {
             this.part('error').hidden = true;
             try {
                 const texts = [...this.texts, answer.value];
-                const study = await request('POST', `${this.url}/revisar`, { texts });
+                const phrases = this.phrases();
+                const study = await request('POST', `${this.url}/revisar`, { texts, phrases });
                 this.texts = texts;
+                // What gets stored is what the person is about to see.
+                this.reviewedPhrases = phrases;
                 answer.value = '';
                 this.show(study);
             } catch (error) {
@@ -146,7 +157,16 @@ export class Importer {
         this.continuation = study.continuation;
         text('title', study.title);
         text('description', study.description);
-        text('phrases', study.phrases.map((phrase) => (phrase.author ? `${phrase.text} (${phrase.author})` : phrase.text)).join('\n'));
+        const phrases = this.part('phrases');
+        phrases.hidden = study.phrases.length === 0;
+        phrases.querySelector('h3').textContent = this.options.phrasesLabel(study.phrases.length);
+        phrases.querySelector('ul').replaceChildren(
+            ...study.phrases.map((phrase) => {
+                const item = document.createElement('li');
+                item.textContent = phrase.author ? `${phrase.text} (${phrase.author})` : phrase.text;
+                return item;
+            }),
+        );
         text('notes', study.skipped ? `${count(study.skipped, 'sección llegó vacía', 'secciones llegaron vacías')} y no se guardará${study.skipped === 1 ? '' : 'n'}.` : '');
         this.part('sections').replaceChildren(
             ...study.sections.map((section) => {
@@ -187,7 +207,7 @@ export class Importer {
         await this.busy(this.part('store'), async () => {
             this.part('store-error').hidden = true;
             try {
-                await this.options.store(this.texts);
+                await this.options.store({ texts: this.texts, phrases: this.reviewedPhrases });
             } catch (error) {
                 this.fail('store-error', error);
             }

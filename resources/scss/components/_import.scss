@@ -96,11 +96,19 @@
         }
     }
 
-    blockquote {
-        padding: 0.8rem 1.1rem;
+    h3 {
+        margin: 1rem 0 0.4rem;
+        font-size: 1rem;
+        font-weight: 650;
+    }
+
+    ul {
+        margin: 0 0 1rem;
+        padding: 0.4rem 1.1rem;
         border-left: 4px solid #789382;
         background: #f2f5ef;
         font-family: $font-editorial;
+        list-style: none;
         white-space: pre-line;
     }
 }
@@ -120,4 +128,10 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
+}
+
+.import-step [data-document-phrases] blockquote {
+    margin-bottom: 0.5rem;
+    padding: 0.7rem 1rem;
+    font-size: 1.1rem;
 }

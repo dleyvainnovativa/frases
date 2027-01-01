@@ -99,3 +99,10 @@ Not included: generating only a document's structure, links and footnotes in AI 
 - **After a cut the chat sends the missing sections whole,** not the rest of a sentence. An answer that does go on from the same word is joined too.
 - **An import only adds.** It creates a new draft, or adds sections to a document and fills those that are still empty. It never changes a section with text.
 - **The server keeps nothing until the last step.** The page sends the pasted texts again to store them, and they are read and checked again.
+
+## 2026-12-31: several phrases and the document's buttons
+
+- **Phrases typed on the import page stand over the ones in the answer,** because a chat may alter them. Without any, for example after reloading the page, those of the answer are used.
+- **An import can add phrases to an open document,** after the ones it has. It never changes or repeats one. A new study with several phrases gets the "Integrado" type of analysis.
+- **The document's buttons and save status are one element that moves:** at the head of the section list while it stands beside the text, over the editor otherwise. `document-actions.js` moves it and keeps `--actions-height`, which everything sticky below it uses. "Publicar" stays out of the menu on purpose.
+- **In the section list only the list scrolls,** so the menu is not cut off and the buttons stay in view.

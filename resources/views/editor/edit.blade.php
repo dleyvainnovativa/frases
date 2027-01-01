@@ -13,25 +13,35 @@
             <h1>{{ $document->title }}</h1>
             <div class="document-meta">
                 <span><x-document-status :document="$document" /></span>
-                <span id="estado" class="save-state" role="status" data-state="saved"><x-icon name="check" /><span>Cambios guardados</span></span>
             </div>
-        </div>
-        <div class="head-actions">
-            <a class="btn btn-secondary" href="{{ route('documents.details', $document) }}"><x-icon name="edit" /> Título y frases</a>
-            <a class="btn btn-secondary" href="{{ route('documents.versions', $document) }}"><x-icon name="history" /> Versiones</a>
-            <a class="btn btn-secondary" href="{{ route('documents.preview', $document) }}"><x-icon name="eye" /> Vista previa y PDF</a>
-            <a class="btn btn-primary" href="{{ route('publication.edit', $document) }}"><x-icon name="send" /> Publicar</a>
         </div>
     </header>
 
     <div class="workspace">
         <aside class="panel outline" aria-label="Secciones del documento">
-            <h2>Mi documento</h2>
-            <p class="outline-label">Secciones del estudio</p>
-            <ul id="indice"></ul>
-            <div class="outline-footer">
-                <button class="btn btn-secondary w-100" type="button" id="agregar-seccion"><x-icon name="plus" /> Añadir sección</button>
-                <button class="btn btn-secondary w-100 mt-2" type="button" id="traer-secciones"><x-icon name="download" /> Traer de ChatGPT o Claude</button>
+            <div class="outline-head">
+                <h2>Mi documento</h2>
+                {{-- document-actions.js moves this over the editor while the list is hidden or above it. --}}
+                <div class="document-actions">
+                    <span id="estado" class="save-state" role="status" data-state="saved"><x-icon name="check" /><span>Cambios guardados</span></span>
+                    <a class="btn btn-primary" href="{{ route('publication.edit', $document) }}"><x-icon name="send" /> Publicar</a>
+                    <div class="dropdown">
+                        <button class="btn btn-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false"><span>Opciones<span class="long"> del documento</span></span> <x-icon name="down" /></button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item text-decoration-none" href="{{ route('documents.details', $document) }}"><x-icon name="edit" /> Título y frases</a></li>
+                            <li><a class="dropdown-item text-decoration-none" href="{{ route('documents.versions', $document) }}"><x-icon name="history" /> Versiones</a></li>
+                            <li><a class="dropdown-item text-decoration-none" href="{{ route('documents.preview', $document) }}"><x-icon name="eye" /> Vista previa y PDF</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="outline-body">
+                <p class="outline-label">Secciones del estudio</p>
+                <ul id="indice"></ul>
+                <div class="outline-footer">
+                    <button class="btn btn-secondary w-100" type="button" id="agregar-seccion"><x-icon name="plus" /> Añadir sección</button>
+                    <button class="btn btn-secondary w-100 mt-2" type="button" id="traer-secciones"><x-icon name="download" /> Traer de ChatGPT o Claude</button>
+                </div>
             </div>
         </aside>
         <section class="editor" aria-label="Editor del documento">
@@ -94,7 +104,7 @@
                 @include('editor.section-menu', ['phrases' => true])
             </div>
             @include('editor.conflict')
-            <x-phrases :phrases="$document->phrases" />
+            @include('editor.phrases', ['phrases' => $document->phrases])
             <a class="text-link" href="{{ route('documents.details', $document) }}"><x-icon name="edit" class="me-2" /> Cambiar las frases</a>
             <div class="section-suggestions"></div>
         </section>

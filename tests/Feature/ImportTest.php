@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AnalysisMode;
 use App\Enums\SectionType;
 use App\Models\Document;
 use App\Models\PhilosophicalPerspective;
@@ -200,6 +201,55 @@ class ImportTest extends TestCase
         $this->assertStringContainsString('"perspective": "estoica"', $prompt);
         $this->assertStringContainsString('entre 700 y 1000 palabras', $prompt);
         $this->assertStringContainsString('El deber\n\"diario\"', $prompt);
+    }
+
+    public function test_several_phrases_go_to_the_prompt_and_are_stored_as_typed(): void
+    {
+        $phrases = [['text' => 'Dar fe es servir', 'author' => 'Yo'], ['text' => '', 'author' => ''], ['text' => "La paz\nempieza en casa", 'author' => null]];
+        $data = ['template' => 'ensayo', 'depth' => 'brief', 'tone' => 'plain'];
+        $url = '/documentos/importar';
+
+        $prompt = $this->postJson("$url/instrucciones", [...$data, 'phrases' => $phrases])->assertOk()->json('prompt');
+        $this->assertStringContainsString('las 2 frases del material', $prompt);
+        $this->assertStringContainsString('"texto": "Dar fe es servir"', $prompt);
+        $this->assertStringContainsString('La paz\nempieza en casa', $prompt);
+        $this->postJson("$url/instrucciones", $data)->assertJsonValidationErrors(['phrases' => 'Escriba al menos una frase o el tema']);
+        $this->postJson("$url/instrucciones", [...$data, 'phrases' => [['text' => '', 'author' => 'Kant']]])->assertUnprocessable();
+
+        // The answer brings another phrase, but what the person typed stands.
+        $answer = ['texts' => [$this->study()], 'phrases' => $phrases];
+        $this->postJson("$url/revisar", $answer)->assertOk()->assertJsonPath('phrases.*.text', ['Dar fe es servir', "La paz\nempieza en casa"]);
+        $this->postJson($url, $answer)->assertCreated();
+        $document = Document::sole();
+        $this->assertSame(['Dar fe es servir', "La paz\nempieza en casa"], $document->phrases->pluck('text')->all());
+        $this->assertSame(['Yo', null], $document->phrases->pluck('author')->all());
+        $this->assertSame(AnalysisMode::Integrated, $document->analysis_mode);
+    }
+
+    public function test_new_phrases_are_added_to_a_document_once_and_the_others_stay(): void
+    {
+        $document = $this->document();
+        $base = "/documentos/$document->id/importar";
+        $answer = ['texts' => [$this->study()], 'phrases' => [['text' => 'Una <b>nueva</b>', 'author' => 'Ella']]];
+
+        $prompt = $this->postJson("$base/instrucciones", [...$answer, 'types' => ['summary'], 'depth' => 'brief', 'tone' => 'plain'])->assertOk()->json('prompt');
+        $this->assertStringContainsString('"frases_nuevas"', $prompt);
+        $this->assertStringContainsString('Cada persona vale por sí misma', $prompt);
+        $this->postJson("$base/revisar", $answer)->assertJsonPath('phrases.*.text', ['Una <b>nueva</b>']);
+        $this->assertCount(1, $document->phrases()->get());
+
+        $html = $this->postJson($base, $answer)->assertCreated()->json('phrases');
+        $this->assertStringContainsString('Una &lt;b&gt;nueva&lt;/b&gt;', $html);
+        $this->postJson($base, $answer)->assertCreated();
+        $this->assertSame([0, 1], $document->phrases()->pluck('position')->all());
+        $this->assertSame(['Cada persona vale por sí misma', 'Una <b>nueva</b>'], $document->phrases()->pluck('text')->all());
+
+        // Too many: neither the phrases nor the sections are stored.
+        $sections = $document->sections()->count();
+        $many = array_map(fn (int $n) => ['text' => "Frase $n"], range(1, 29));
+        $this->postJson($base, [...$answer, 'phrases' => $many])->assertJsonValidationErrors(['phrases' => 'hasta 30 frases']);
+        $this->assertSame($sections, $document->sections()->count());
+        $this->assertCount(2, $document->phrases()->get());
     }
 
     public function test_importing_a_study_creates_a_new_draft(): void

@@ -5,8 +5,9 @@ const root = document.querySelector('#importar');
 
 new Importer(root, {
     storeLabel: () => 'Crear el documento',
-    store: async (texts) => {
-        const { url } = await request('POST', root.dataset.url, { texts });
+    phrasesLabel: (total) => (total === 1 ? 'Frase' : 'Frases'),
+    store: async (answer) => {
+        const { url } = await request('POST', root.dataset.url, answer);
         location.href = url;
     },
 });

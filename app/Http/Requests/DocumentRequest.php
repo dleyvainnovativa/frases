@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\AnalysisMode;
 use App\Enums\TemplateKind;
 use App\Models\Document;
+use App\Services\Documents\DocumentService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -32,7 +33,7 @@ class DocumentRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:500'],
             'analysis_mode' => ['required', Rule::enum(AnalysisMode::class)],
             'template' => ['sometimes', Rule::exists('document_templates', 'slug')->where('kind', TemplateKind::Content->value)->where('enabled', true)],
-            'phrases' => ['required', 'array', 'max:30'],
+            'phrases' => ['required', 'array', 'max:'.DocumentService::MAX_PHRASES],
             'phrases.*.text' => ['required', 'string', 'max:3000'],
             'phrases.*.author' => ['nullable', 'string', 'max:255'],
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Services\Documents;
 
+use App\Enums\AnalysisMode;
 use App\Enums\SectionType;
 use App\Enums\TemplateKind;
 use App\Models\Document;
@@ -12,9 +13,12 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class DocumentService
 {
+    public const MAX_PHRASES = 30;
+
     public function __construct(private SectionService $sections) {}
 
     /** @param  array{title: string, description: ?string, analysis_mode: string, phrases: array, template?: string}  $data */
@@ -36,12 +40,37 @@ class DocumentService
             [$document] = $this->start($user, [
                 'title' => $study['title'] ?? 'Estudio importado',
                 ...collect($study)->only('description', 'template', 'phrases')->all(),
+                'analysis_mode' => (count($study['phrases']) > 1 ? AnalysisMode::Integrated : AnalysisMode::Individual)->value,
             ]);
             $this->writePhrases($document, $study['phrases']);
             $document->sections()->create(['type' => SectionType::CentralPhrase, 'title' => SectionType::CentralPhrase->label(), 'position' => 0]);
             $this->sections->import($document, $study['sections']);
 
             return $document;
+        });
+    }
+
+    /**
+     * Adds phrases after the ones there are, which do not change, together with sections.
+     *
+     * @param  array<array{text: string, author: ?string}>  $phrases
+     * @return array What SectionService::import() returns
+     */
+    public function importInto(Document $document, array $phrases, array $sections, ?int $afterId): array
+    {
+        return DB::transaction(function () use ($document, $phrases, $sections, $afterId) {
+            Document::whereKey($document->id)->lockForUpdate()->firstOrFail();
+            $existing = $document->phrases()->get();
+            // Bringing in a second answer with the same rows still on screen must not repeat them.
+            $new = array_filter($phrases, fn (array $phrase) => ! $existing->contains('text', $phrase['text']));
+
+            if ($existing->count() + count($new) > self::MAX_PHRASES) {
+                throw ValidationException::withMessages(['phrases' => 'Un documento admite hasta '.self::MAX_PHRASES.' frases.']);
+            }
+
+            $this->writePhrases($document, $new, $existing->isEmpty() ? 0 : $existing->max('position') + 1);
+
+            return $this->sections->import($document, $sections, $afterId);
         });
     }
 
@@ -126,10 +155,10 @@ class DocumentService
         }
     }
 
-    private function writePhrases(Document $document, array $phrases): void
+    private function writePhrases(Document $document, array $phrases, int $first = 0): void
     {
         foreach (array_values($phrases) as $position => $phrase) {
-            $document->phrases()->create([...$phrase, 'position' => $position]);
+            $document->phrases()->create([...$phrase, 'position' => $first + $position]);
         }
     }
 

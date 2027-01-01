@@ -34,21 +34,33 @@ class ChatPrompt
     public function __construct(private PromptBuilder $prompts, private TextExtractor $extractor) {}
 
     /**
-     * @param  array{topic: string, author: ?string, depth: string, tone: string, instructions: ?string}  $data
+     * @param  array{topic: ?string, phrases: array, depth: string, tone: string, instructions: ?string}  $data
      * @param  Collection<int, PhilosophicalPerspective>  $perspectives
      */
     public function study(DocumentTemplate $template, Collection $perspectives, array $data): string
     {
-        $material = ['tema_o_frase' => $data['topic'], 'autor_de_la_frase' => $data['author'] ?? null, 'peticion_del_autor' => $data['instructions'] ?? null];
+        $phrases = $data['phrases'];
+        $subject = match (true) {
+            $phrases === [] => 'el «tema» del material',
+            count($phrases) === 1 => 'la frase del material',
+            default => 'las '.count($phrases).' frases del material. Relaciónalas todas en una sola reflexión: qué idea comparten, qué matiz aporta cada una y dónde se tensan. No las trates como estudios separados ni dejes ninguna fuera. El estudio se organiza',
+        };
+        $material = [
+            'frases' => $this->phrases($phrases),
+            'tema' => $data['topic'] ?? null,
+            'peticion_del_autor' => $data['instructions'] ?? null,
+        ];
 
         return $this->compose(
-            'Escribe un estudio filosófico completo sobre el «tema_o_frase» del material, con todas las secciones de la lista y en ese orden. Cada sección aporta algo distinto y todas sostienen un mismo hilo.',
+            "Escribe un estudio filosófico completo sobre $subject".(count($phrases) > 1 ? ' con' : ', con').' todas las secciones de la lista y en ese orden. Cada sección aporta algo distinto y todas sostienen un mismo hilo.',
             $this->templateSections($template, $perspectives), $perspectives, $data, $material,
             [
                 '"title": título del estudio, breve y sin comillas.',
                 '"subtitle": subtítulo de una línea.',
                 "\"template\": siempre \"$template->slug\".",
-                '"phrases": lista de objetos con "text" y "author". Si el «tema_o_frase» es una frase, cópiala sin cambiarla, con su autor si se indica. Si es un tema, escribe tú una oración que exprese la idea central y deja "author" vacío: no la atribuyas a nadie.',
+                '"phrases": lista de objetos con "text" y "author". '.($phrases === []
+                    ? 'Escribe tú una sola oración que exprese la idea central y deja "author" vacío: no la atribuyas a nadie.'
+                    : 'Copia todas las «frases» del material, sin cambiarlas y en el mismo orden, con su autor si se indica.'),
             ],
         );
     }
@@ -69,12 +81,14 @@ class ChatPrompt
         }
 
         return $this->compose(
-            'El material es un estudio filosófico que ya está empezado. Escribe solo las secciones nuevas de la lista, en ese orden. Tienen que concordar con lo ya escrito en «secciones_escritas», sin repetirlo, corregirlo ni volver a enviarlo.',
+            'El material es un estudio filosófico que ya está empezado. Escribe solo las secciones nuevas de la lista, en ese orden. Tienen que concordar con lo ya escrito en «secciones_escritas», sin repetirlo, corregirlo ni volver a enviarlo.'
+                .($data['phrases'] === [] ? '' : ' Las «frases_nuevas» se acaban de agregar al estudio: desarróllalas en estas secciones y relaciónalas con las «frases» que ya tenía.'),
             $sections, collect($sections)->pluck('perspective')->filter(), $data,
             [
                 'titulo' => $document->title,
                 'subtitulo' => $document->description,
-                'frases' => $document->phrases->map(fn ($phrase) => array_filter(['texto' => $phrase->text, 'autor' => $phrase->author]))->all(),
+                'frases' => $this->phrases($document->phrases->map->only('text', 'author')->all()),
+                'frases_nuevas' => $this->phrases($data['phrases']),
                 'secciones_escritas' => $written,
                 'peticion_del_autor' => $data['instructions'] ?? null,
             ],
@@ -94,6 +108,11 @@ class ChatPrompt
             '- Después sigue con las demás secciones que faltan, en el orden de la lista.',
             '- El objeto debe empezar con {"sections": [ y terminar con "end": true si ya no falta nada, o con "end": false si falta otra parte.',
         ])));
+    }
+
+    private function phrases(array $phrases): array
+    {
+        return array_map(fn (array $phrase) => array_filter(['texto' => $phrase['text'], 'autor' => $phrase['author'] ?? null]), $phrases);
     }
 
     private function compose(string $task, array $sections, Collection $perspectives, array $data, array $material, array $fields = []): string

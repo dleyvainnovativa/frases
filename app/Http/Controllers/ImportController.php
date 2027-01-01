@@ -17,6 +17,7 @@ use App\Services\Imports\StudyReader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -44,11 +45,16 @@ class ImportController extends Controller
         Gate::authorize('create', Document::class);
 
         $data = $request->validate([
-            'topic' => ['required', 'string', 'max:3000'],
-            'author' => ['nullable', 'string', 'max:255'],
+            'topic' => ['nullable', 'string', 'max:1000'],
             'template' => ['required', 'string'],
             ...$this->writingRules(),
-        ], ['topic.required' => 'Escriba el tema o la frase del estudio.']);
+        ]);
+        $data['phrases'] = $this->phrases($request);
+
+        if ($data['phrases'] === [] && blank($data['topic'] ?? null)) {
+            throw ValidationException::withMessages(['phrases' => 'Escriba al menos una frase o el tema del estudio.']);
+        }
+
         $template = DocumentTemplate::available(TemplateKind::Content)->where('slug', $data['template'])->firstOrFail();
         $chosen = PhilosophicalPerspective::enabled()->whereIn('id', $data['perspectives'] ?? [])->get();
 
@@ -74,6 +80,7 @@ class ImportController extends Controller
             'custom' => ['nullable', 'string', 'max:255'],
             ...$this->writingRules(),
         ]);
+        $data['phrases'] = $this->phrases($request);
         $sections = [
             ...PhilosophicalPerspective::enabled()->whereIn('id', $data['perspectives'] ?? [])->get()
                 ->map(fn ($item) => ['type' => SectionType::PhilosophicalAnalysis, 'title' => $item->name, 'perspective' => $item]),
@@ -97,7 +104,7 @@ class ImportController extends Controller
         return [
             'title' => $document ? null : $study['title'] ?? 'Estudio importado',
             'description' => $document ? null : $study['description'],
-            'phrases' => $document ? [] : $study['phrases'],
+            'phrases' => $study['phrases'],
             'sections' => array_map(fn (array $section, int $index) => [
                 ...collect($section)->only('title', 'words', 'marks', 'cut')->all(),
                 'fills' => isset($fills[$index]),
@@ -116,16 +123,17 @@ class ImportController extends Controller
         return response()->json(['url' => route('documents.edit', $document, absolute: false)], 201);
     }
 
-    public function storeSections(Request $request, Document $document, SectionService $sections): JsonResponse
+    public function storeSections(Request $request, Document $document, DocumentService $documents): JsonResponse
     {
         $study = $this->read($request, $document);
         $this->ensureSections($study);
         $after = $request->validate(['after' => ['nullable', 'integer']])['after'] ?? null;
-        $stored = $sections->import($document, $study['sections'], $after === null ? null : (int) $after);
+        $stored = $documents->importInto($document, $study['phrases'], $study['sections'], $after === null ? null : (int) $after);
 
-        return response()->json(['sections' => array_map(fn (array $item) => [
-            ...(new SectionResource($item['section']))->resolve(), 'filled' => $item['filled'],
-        ], $stored)], 201);
+        return response()->json([
+            'sections' => array_map(fn (array $item) => [...(new SectionResource($item['section']))->resolve(), 'filled' => $item['filled']], $stored),
+            'phrases' => view('editor.phrases', ['phrases' => $document->phrases()->get()])->render(),
+        ], 201);
     }
 
     private function read(Request $request, ?Document $document): array
@@ -141,7 +149,29 @@ class ImportController extends Controller
             'texts.*.max' => 'El texto es demasiado largo.',
         ])['texts'];
 
-        return $this->reader->read(array_values($texts), $document ? [$document->title, ...$document->phrases->pluck('text')] : []);
+        $phrases = $this->phrases($request);
+
+        // In a document only the person adds phrases. A new study without any takes those of the answer.
+        return $this->reader->read(
+            array_values($texts),
+            $document || $phrases !== [] ? $phrases : null,
+            $document ? [$document->title, ...$document->phrases->pluck('text')] : [],
+        );
+    }
+
+    /** The phrases typed on the page. Rows left completely blank are ignored. */
+    private function phrases(Request $request): array
+    {
+        $rows = collect($request->input('phrases'))->filter(fn ($phrase) => is_array($phrase) && array_filter($phrase))->values()->all();
+
+        return array_map(
+            fn (array $phrase) => ['text' => $phrase['text'], 'author' => $phrase['author'] ?? null],
+            Validator::make(['phrases' => $rows], [
+                'phrases' => ['array', 'max:'.DocumentService::MAX_PHRASES],
+                'phrases.*.text' => ['required', 'string', 'max:3000'],
+                'phrases.*.author' => ['nullable', 'string', 'max:255'],
+            ], ['phrases.*.text.required' => 'Escriba la frase o deje vacío también el autor.'], ['phrases.*.text' => 'frase', 'phrases.*.author' => 'autor'])->validate()['phrases'],
+        );
     }
 
     private function ensureSections(array $study): void

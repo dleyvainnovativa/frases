@@ -16,10 +16,14 @@
     <div class="panel form-narrow" id="importar" data-url="{{ route('documents.import.store', absolute: false) }}">
         <form class="import-step">
             <h2><span class="step-number">1</span> Diga qué estudio quiere</h2>
-            <label class="form-label" for="tema">Tema o frase</label>
-            <textarea class="form-control mb-3" id="tema" name="topic" rows="3" maxlength="3000" required placeholder="Por ejemplo: La confianza que las personas ponen en un notario"></textarea>
-            <label class="form-label" for="autor">Autor, si es una frase (opcional)</label>
-            <input class="form-control mb-3" id="autor" name="author" maxlength="255">
+            <fieldset class="mb-3">
+                <legend class="form-label">Frases</legend>
+                <p class="form-text">Si escribe varias, el estudio las relaciona entre sí. Se guardan tal como usted las escriba.</p>
+                @include('imports.phrase-rows', ['min' => 1])
+            </fieldset>
+            <label class="form-label" for="tema">Tema (opcional)</label>
+            <input class="form-control" id="tema" name="topic" maxlength="1000" aria-describedby="ayuda-tema" placeholder="Por ejemplo: La confianza en el notario">
+            <p class="form-text mb-3" id="ayuda-tema">Si todavía no tiene una frase, escriba solo el tema.</p>
             <fieldset class="mb-3">
                 <legend class="form-label">Tipo de documento</legend>
                 @foreach ($templates as $template)

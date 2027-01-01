@@ -2,6 +2,7 @@ import Sortable from 'sortablejs';
 import { Importer } from '../importer';
 import { request } from './api';
 import { Assistant } from './assistant';
+import { bindDocumentActions } from './document-actions';
 import { placeTools } from './phone-bar';
 import { Section } from './section';
 import { Toolbar } from './toolbar';
@@ -327,9 +328,12 @@ class Workspace {
                 const closing = ['synthesis', 'conclusions', 'references', 'glossary'];
                 place.value = this.sections.findLast((section) => !closing.includes(section.type))?.id ?? this.sections.at(-1)?.id ?? '';
             },
-            store: async (texts) => {
+            phrasesLabel: (total) => (total === 1 ? 'Frase nueva' : 'Frases nuevas'),
+            store: async (answer) => {
                 await saved();
-                const { sections } = await request('POST', dialog.dataset.url, { texts, after: place.value || null });
+                const { sections, phrases } = await request('POST', dialog.dataset.url, { ...answer, after: place.value || null });
+                document.querySelectorAll('[data-document-phrases]').forEach((element) => (element.outerHTML = phrases)); // Escaped by Blade
+                $('[data-phrases]', dialog).replaceChildren();
                 this.receive(sections, Number(place.value));
                 importer.reset();
                 dialog.close();
@@ -424,11 +428,13 @@ class Workspace {
     bindOutlineToggle() {
         const button = $('#mostrar-secciones');
         const outline = $('.outline');
+        const placeActions = bindDocumentActions(outline, $('.editor'));
         const show = (visible) => {
             outline.hidden = !visible;
             $('.workspace').classList.toggle('without-outline', !visible);
             button.setAttribute('aria-expanded', visible);
             $('span', button).textContent = visible ? 'Ocultar secciones' : 'Mostrar secciones';
+            placeActions();
         };
         button.addEventListener('click', () => {
             show(outline.hidden);

@@ -30,6 +30,12 @@
                 @endforeach
             </div>
         </fieldset>
+        <fieldset class="mb-3">
+            <legend class="form-label">Frases del documento</legend>
+            @include('editor.phrases', ['phrases' => $document->phrases])
+            <p class="form-text">Puede añadir más. Se guardan en el documento junto con las secciones, tal como usted las escriba.</p>
+            @include('imports.phrase-rows', ['min' => 0])
+        </fieldset>
         <label class="form-label" for="importar-titulo">Una sección con otro título (opcional)</label>
         <input class="form-control mb-3" id="importar-titulo" name="custom" maxlength="255" placeholder="Por ejemplo: La dignidad en el oficio notarial">
         @include('imports.writing-fields', ['settings' => $document->settings])

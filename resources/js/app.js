@@ -22,8 +22,9 @@ const phrases = document.querySelector('[data-phrases]');
 if (phrases) {
     const template = document.querySelector('[data-phrase-template]');
     let next = phrases.children.length;
+    const least = Number(phrases.dataset.min ?? 1);
     const showRemove = () => {
-        phrases.querySelectorAll('[data-remove-phrase]').forEach((button) => (button.hidden = phrases.children.length < 2));
+        phrases.querySelectorAll('[data-remove-phrase]').forEach((button) => (button.hidden = phrases.children.length <= least));
     };
 
     document.querySelector('[data-add-phrase]').addEventListener('click', () => {
